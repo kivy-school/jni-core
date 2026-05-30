@@ -71,7 +71,6 @@ cdef extern from "jni.h":
     cdef int JNI_EDETACHED
     cdef int JNI_EVERSION
     cdef int JNI_VERSION_1_6
-    cdef int JNI_VERSION_1_8
 
     # --- Init args for JNI_CreateJavaVM.
     ctypedef struct JavaVMOption:
@@ -92,5 +91,5 @@ cdef extern from "jni.h":
     # --- Invocation API (these *are* plain C functions, not method
     # pointers, so we can declare them directly).
     jint JNI_GetCreatedJavaVMs(JavaVM** vmBuf, jsize bufLen, jsize* nVMs) nogil
-    jint JNI_CreateJavaVM(JavaVM** p_vm, void** p_env, void* vm_args) nogil
+    jint JNI_CreateJavaVM(JavaVM** p_vm, JNIEnv** p_env, void* vm_args) nogil
     jint JNI_GetDefaultJavaVMInitArgs(void* vm_args) nogil

@@ -18,7 +18,11 @@ from jni_core.jni cimport (
 
 
 cdef extern from "_jni_dispatch.h":
+    # --- Bootstrap.
+    JNIEnv* jnicore_get_env_from_sdl() nogil
+
     # --- Invocation API.
+    jint jnicore_GetJavaVM(JNIEnv* env, JavaVM** vm) nogil
     jint jnicore_AttachCurrentThread(JavaVM* vm, JNIEnv** env, void* args) nogil
     jint jnicore_DetachCurrentThread(JavaVM* vm) nogil
     jint jnicore_GetEnv(JavaVM* vm, JNIEnv** env, jint version) nogil

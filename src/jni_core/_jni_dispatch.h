@@ -14,8 +14,29 @@
 #define JNI_CORE_JNI_DISPATCH_H
 
 #include <jni.h>
+#include <dlfcn.h>
 
 /* ----- Invocation API (JavaVM) ------------------------------------- */
+
+/* Bootstrap: find SDL_AndroidGetJNIEnv via the already-loaded SDL2.
+ * SDL2 is loaded RTLD_LOCAL by Java before Python starts — so it's invisible
+ * to dlsym(RTLD_DEFAULT, ...).  dlopen("libSDL2.so", RTLD_NOLOAD) finds it
+ * in the app's linker namespace without loading a second copy.
+ */
+static inline JNIEnv* jnicore_get_env_from_sdl(void) {
+    void* sdl2 = dlopen("libSDL2.so", RTLD_NOLOAD | RTLD_LAZY);
+    if (!sdl2) return NULL;
+    typedef JNIEnv* (*fn_t)(void);
+    fn_t fn = (fn_t)dlsym(sdl2, "SDL_AndroidGetJNIEnv");
+    if (!fn) { dlclose(sdl2); return NULL; }
+    JNIEnv* env = fn();
+    dlclose(sdl2);  /* RTLD_NOLOAD: just decrements refcount; SDL2 stays loaded */
+    return env;
+}
+
+static inline jint jnicore_GetJavaVM(JNIEnv* env, JavaVM** vm) {
+    return (*env)->GetJavaVM(env, vm);
+}
 
 static inline jint jnicore_AttachCurrentThread(JavaVM* vm, JNIEnv** env, void* args) {
     return (*vm)->AttachCurrentThread(vm, env, args);

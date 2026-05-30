@@ -216,3 +216,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+uv.lock
+src/jni_core/_core_android.c
+src/jni_core/_core_desktop.c

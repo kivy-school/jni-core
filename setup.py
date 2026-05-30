@@ -13,6 +13,13 @@ from pathlib import Path
 
 from setuptools import Extension, setup
 
+_ANDROID = (
+    sys.platform == "android"
+    or bool(os.environ.get("ANDROID_NDK_HOME"))
+    or bool(os.environ.get("CIBW_ARCHS_ANDROID"))
+    or "android" in os.environ.get("CC", "").lower()
+)
+
 try:
     from Cython.Build import cythonize
 except ImportError as exc:  # pragma: no cover - build-time only
@@ -22,6 +29,10 @@ except ImportError as exc:  # pragma: no cover - build-time only
 
 
 def _java_include_dirs() -> list[str]:
+    # On Android, the NDK compiler sysroot already includes jni.h — no explicit
+    # dir needed, and adding a JDK path would break cross-compilation.
+    if _ANDROID:
+        return []
     java_home = os.environ.get("JAVA_HOME")
     if not java_home:
         if sys.platform == "darwin":
@@ -91,12 +102,17 @@ def _link_args() -> tuple[list[str], list[str]]:
 libraries, extra_link_args = _link_args()
 
 _PKG_DIR = str(Path(__file__).parent / "src" / "jni_core")
+_core_source = (
+    "src/jni_core/_core_android.pyx" if _ANDROID
+    else "src/jni_core/_core_desktop.pyx"
+)
+_extra_sources: list[str] = []
 
 ext_modules = cythonize(
     [
         Extension(
             name="jni_core._core",
-            sources=["src/jni_core/_core.pyx"],
+            sources=[_core_source] + _extra_sources,
             include_dirs=_java_include_dirs() + [_PKG_DIR],
             libraries=libraries,
             extra_link_args=extra_link_args,

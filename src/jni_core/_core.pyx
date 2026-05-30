@@ -15,7 +15,7 @@ from jni_core.jni       cimport (
     jboolean, jint, jsize,
     jobject, jclass, jstring, jthrowable,
     jmethodID, jfieldID,
-    JNI_OK, JNI_EDETACHED, JNI_VERSION_1_6, JNI_VERSION_1_8,
+    JNI_OK, JNI_EDETACHED, JNI_VERSION_1_6,
     JavaVMInitArgs, JavaVMOption,
     JNI_GetCreatedJavaVMs, JNI_CreateJavaVM,
 )
@@ -68,14 +68,14 @@ cdef JavaVM* _get_or_create_vm() except NULL:
     # code that needs a classpath should call into the JVM via
     # URLClassLoader at runtime; we keep the bootstrap free of policy.
     cdef JavaVMInitArgs args
-    args.version = JNI_VERSION_1_8
+    args.version = JNI_VERSION_1_6
     args.nOptions = 0
     args.options = NULL
     args.ignoreUnrecognized = 0
 
     cdef JNIEnv* env = NULL
     cdef JavaVM* vm = NULL
-    rc = JNI_CreateJavaVM(&vm, <void**>&env, <void*>&args)
+    rc = JNI_CreateJavaVM(&vm, &env, <void*>&args)
     # &vm is JavaVM**; matches the declared signature.
     if rc != JNI_OK or vm == NULL:
         raise RuntimeError(
